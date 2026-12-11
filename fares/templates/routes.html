@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Routes | Nauli Kenya{% endblock %}
+{% block content %}
+<h1>Popular <span>routes</span></h1>
+{% for route, d in fares.items %}
+<section>
+  <b>{{ route }}</b>
+  <p>{{ d.km }} km · Matatu KES {{ d.matatu }} · Taxi KES {{ d.taxi }}</p>
+</section>
+{% endfor %}
+
+{% endblock %}

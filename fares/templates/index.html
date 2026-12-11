@@ -1,0 +1,43 @@
+{%extends 'base.html' %}
+{%load static %}
+{%block content %}
+    <div class="wrap">
+        <header>
+            <h1>Nauli<span> Kenya</span></h1>
+            <p>Jua nauli kabla ya safari. Know the fare before the trip.</p>
+        </header>
+
+        <section class="card" aria-label="Trip details">
+            <div class="route">
+                <div>
+                    <span class="pin"></span><label for="from">From</label>
+                    <select id="from">
+
+                    </select>
+                </div>
+                <button class="swap" id="swap" type="button" aria-label="Swap start and destination">Swap</button>
+                <div>
+                    <span class="pin b"></span>
+                    <label for="to">To</label>
+                    <select id="to"></select>
+                </div>
+            </div>
+            <div class="opts">
+                <div>
+                    <label for="pax">Passengers</label>
+                    <input id="pax" type="number" min="1" max="14" value="2" inputmode="numeric">
+                </div>
+                <label class="chk"><input type="checkbox" id="peak"> Peak hour or rain</label>
+            </div>
+        </section>
+
+        <div id="out" aria-live="polite"></div>
+        <div class="foot">
+            <p class="note">Estimates only. Real fares vary by operator, season and negotiation.</p>
+            <button class="copy" id="copy" type="button">Copy summary</button>
+        </div>
+    </div>
+{% endblock %}
+{% block scripts %}
+    <script src="{% static 'index.js' %}"></script>
+{% endblock %}
