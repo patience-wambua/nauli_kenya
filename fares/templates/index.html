@@ -1,17 +1,41 @@
-{%extends 'base.html' %}
-{%load static %}
-{%block content %}
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}
+<style>
+    html, body {
+        min-height: 100%;
+        margin: 0;
+    }
+
+    body {
+        background-image: url("{% static 'images/banner.jpg' %}") !important;
+        background-size: cover !important;
+        background-position: center center !important;
+        background-repeat: no-repeat !important;
+        background-attachment: fixed;
+    }
+
+    .wrap {
+        min-height: 100vh;
+        background: transparent !important;
+    }
+</style>
+{% endblock %}
+{% block content %}
+
+
 <div class="wrap">
     <header>
         <h1>Nauli<span> Kenya</span></h1>
         <p>Jua nauli kabla ya safari. Know the fare before the trip.</p>
     </header>
     <div id="root"></div>
+</div>
+{% endblock %}
 
-    {% endblock %}
-    {% block scripts %}
-    <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
-    <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
-    <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
-    <script type="text/babel" src="{% static 'script.js' %}"></script>
-    {% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+<script type="text/babel" src="{% static 'script.js' %}"></script>
+{% endblock %}

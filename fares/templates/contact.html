@@ -1,9 +1,40 @@
 {% extends 'base.html' %}
 {% block title %}Contact | Nauli Kenya{% endblock %}
 {% block content %}
-<h1>Contact <span>us</span></h1>
-<section>
-  <p>Email: hello@nauli.co.ke</p>
-  <p>Phone: +254 700 000 000</p>
+<h1>Contact <span>Us</span></h1>
+<p class="contact-intro">Have a question, a route to suggest, or feedback? We'd love to hear from you.</p>
+
+<div class="contact-layout">
+  <div class="info-column">
+    <div class="info-card"><strong>📧 Email</strong><p>your@email.com</p></div>
+    <div class="info-card"><strong>📞 Phone</strong><p>+254 7XX XXX XXX</p></div>
+    <div class="info-card"><strong>📍 Location</strong><p>Kenya</p></div>
+    <div class="info-card"><strong>🕒 Response time</strong><p>Within 24 hours</p></div>
+  </div>
+
+  <div class="form-column">
+    {% if messages %}
+      {% for m in messages %}
+        <p class="form-note {{ m.tags }}">{{ m }}</p>
+      {% endfor %}
+    {% endif %}
+
+    <form method="post" class="contact-form">
+      {% csrf_token %}
+      <h2>Send a message</h2>
+      <label>Name<input type="text" name="name" placeholder="Your name" required></label>
+      <label>Email<input type="email" name="email" placeholder="you@example.com" required></label>
+      <label>Subject<input type="text" name="subject" placeholder="What is it about?" required></label>
+      <label>Message<textarea name="message" rows="5" placeholder="Write your message..." required></textarea></label>
+      <button type="submit">Send message</button>
+    </form>
+  </div>
+</div>
+
+<section class="faq">
+  <h2>Quick answers</h2>
+  <details><summary>How accurate are the fares?</summary><p>They are estimates. Real prices can vary by operator, time and weather.</p></details>
+  <details><summary>Can I suggest a new route?</summary><p>Yes! Send us a message with the route and we'll look into adding it.</p></details>
+  <details><summary>Is Nauli Kenya free to use?</summary><p>Yes, checking fares is completely free.</p></details>
 </section>
 {% endblock %}

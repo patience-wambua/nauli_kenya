@@ -2,8 +2,38 @@
 {% block title %}About | Nauli Kenya{% endblock %}
 {% block content %}
 <h1>About <span>Nauli</span></h1>
+
 <section>
+  <h2>Our mission</h2>
   <p>Nauli Kenya helps travellers know the fare before the trip.
-  Pick where you are going and see matatu, bus and taxi estimates.</p>
+  Pick where you are going and see matatu, bus and taxi estimates,
+  so you can plan your budget and avoid being overcharged.</p>
+</section>
+
+<section>
+  <h2>How it works</h2>
+  <div class="about-grid">
+    <div class="about-card"><strong>1. Pick your route</strong><p>Choose where you are leaving from and where you are going.</p></div>
+    <div class="about-card"><strong>2. Add passengers</strong><p>Tell us how many people are travelling.</p></div>
+    <div class="about-card"><strong>3. See the fare</strong><p>Compare estimates and choose what suits you.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Good to know</h2>
+  <p>Fares can go up during peak hours or when it rains, so tick
+  "Peak hour or rain" to see a more realistic estimate.
+  All prices are estimates and may differ from what operators charge.</p>
+</section>
+
+<section>
+  <h2>Built with</h2>
+  <p>Django (backend), React (the fare estimator), and hosted on Render.</p>
+</section>
+
+<section>
+  <h2>About the creator</h2>
+  <p>[Your name] is a student who built Nauli Kenya as a project to
+  make travel costs clearer for everyone.</p>
 </section>
 {% endblock %}
