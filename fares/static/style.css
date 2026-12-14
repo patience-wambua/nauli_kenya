@@ -85,6 +85,7 @@ nav {
   border-bottom: 1px solid #e3d3a8;
 }
 
+
 nav a {
   color: #646996;
   text-decoration: none;
@@ -93,4 +94,12 @@ nav a {
 
 nav a:hover {
   color: #b8964e;
+}
+.sidebar a {
+    color: white;
+    text-decoration: none;
+}
+
+.sidebar a:hover {
+    color: #376323;
 }

@@ -1,5 +1,6 @@
 from django.shortcuts import render
 from django.http import JsonResponse
+from .models import Fare, MpesaTransaction, ContactMessage
 
 FARES = {
     "Nairobi-Thika": { "km": 45, "matatu": 150, "taxi": 2500, "time": "1 h 15 min" },
@@ -35,3 +36,22 @@ def routes(request):
     return render(request, "routes.html", {"fares": FARES})
 
 
+def dashboard(request):
+    total_fares = Fare.objects.count()
+    total_transactions = MpesaTransaction.objects.count()
+    total_messages = ContactMessage.objects.count()
+
+    recent_transactions = MpesaTransaction.objects.order_by('-date')[:5]
+
+    return render(request, "dashboard.html", {
+        "total_fares": total_fares,
+        "total_transactions": total_transactions,
+        "total_messages": total_messages,
+        "recent_transactions": recent_transactions,
+    })
+
+    return render(request, "dashboard.html", {
+        "total_fares": total_fares,
+        "total_transactions": total_transactions,
+        "total_messages": total_messages,
+    })

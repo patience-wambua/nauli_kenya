@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nauli Kenya Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #333;
+        }
+
+        .sidebar {
+            width: 230px;
+            height: 100vh;
+            background: #123456;
+            color: white;
+            padding: 25px;
+            position: fixed;
+        }
+
+        .sidebar h2 {
+            margin-bottom: 35px;
+        }
+
+        .sidebar p {
+            margin: 20px 0;
+        }
+
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .sidebar a:hover {
+            color: #38bdf8;
+        }
+
+        .main {
+            margin-left: 230px;
+            padding: 35px;
+        }
+
+        .welcome {
+            margin-bottom: 30px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #ddd;
+        }
+
+        .card h3 {
+            margin-bottom: 15px;
+            color: #555;
+        }
+
+        .card h1 {
+            color: #123456;
+            font-size: 32px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h2>Nauli Kenya</h2>
+
+        <p><a href="/dashboard/">Dashboard</a></p>
+        <p><a href="/admin/fares/fare/">Manage Fares</a></p>
+        <p><a href="/admin/fares/mpesatransaction/">M-Pesa Transactions</a></p>
+        <p><a href="/admin/fares/contactmessage/">Contact Messages</a></p>
+    </div>
+
+    <div class="main">
+
+        <div class="welcome">
+            <h1>Dashboard Overview</h1>
+            <p>Welcome to Nauli Kenya Administration!</p>
+        </div>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Total Fares</h3>
+                <h1>{{ total_fares }}</h1>
+            </div>
+
+            <div class="card">
+                <h3>M-Pesa Transactions</h3>
+                <h1>{{ total_transactions }}</h1>
+            </div>
+
+            <div class="card">
+                <h3>Contact Messages</h3>
+                <h1>{{ total_messages }}</h1>
+            </div>
+
+        </div>
+
+        <!-- Recent Transactions Section -->
+
+        <div class="card" style="margin-top: 30px;">
+
+            <h2>Recent M-Pesa Transactions</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Phone Number</th>
+                        <th>Transaction Code</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for transaction in recent_transactions %}
+                    <tr>
+                        <td>{{ transaction.phone_number }}</td>
+                        <td>{{ transaction.transaction_code }}</td>
+                        <td>KSh {{ transaction.amount }}</td>
+                        <td>{{ transaction.date }}</td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="4">No transactions available yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>
