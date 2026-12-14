@@ -1,7 +1,7 @@
-// 1. The places in the dropdowns
+const { useState } = React;
+
 const places = ["Nairobi", "Thika", "Naivasha", "Nakuru", "Nyeri", "Eldoret", "Kisumu", "Mombasa"];
 
-// 2. Fares for each route (KES, estimates)
 const fares = {
     "Nairobi-Thika": { km: 45, matatu: 150, taxi: 2500, time: "1 h 15 min" },
     "Nairobi-Naivasha": { km: 90, matatu: 400, taxi: 4500, time: "1 h 45 min" },
@@ -15,119 +15,123 @@ const fares = {
     "Kisumu-Eldoret": { km: 140, matatu: 600, taxi: 6000, time: "2 h 30 min" }
 };
 
-// 3. The parts of the page we need
-const fromBox = document.getElementById("from");
-const toBox = document.getElementById("to");
-const paxBox = document.getElementById("pax");
-const peakBox = document.getElementById("peak");
-const results = document.getElementById("out");
-
-let summary = "";
-
-// 4. Fill the dropdowns
-for (const place of places) {
-
-    fromBox.add(new Option(place, place));
-    toBox.add(new Option(place, place));
-}
-fromBox.value = "Nairobi";
-toBox.value = "Nakuru";
-
-// 5. Write a number as money, e.g. KES 1,500
 function money(amount) {
     return "KES " + (Math.round(amount / 10) * 10).toLocaleString("en-KE");
 }
 
-// 6. Look for the route in either direction
 function findRoute(a, b) {
     return fares[a + "-" + b] || fares[b + "-" + a];
 }
 
-// 7. Work out the fares and show them
-function showFares() {
-    const a = fromBox.value;
-    const b = toBox.value;
+function App() {
+    const [from, setFrom] = useState("Nairobi");
+    const [to, setTo] = useState("Nakuru");
+    const [pax, setPax] = useState("2");
+    const [peak, setPeak] = useState(false);
+    const [copyLabel, setCopyLabel] = useState("Copy summary");
 
-    if (a === b) {
-        results.innerHTML = '<div class="empty">Pick two different places to see fares.</div>';
-        summary = "";
-        return;
+    const people = Math.max(1, parseInt(pax) || 1);
+    const route = findRoute(from, to);
+    let content;
+    let summary = "";
+
+    if (from === to) {
+        content = <div className="empty">Pick two different places to see fares.</div>;
+    } else if (!route) {
+        content = <div className="empty">No fare for this route yet.</div>;
+    } else {
+        let matatuFare = route.matatu * people;
+        let taxiFare = route.taxi;
+        if (peak) {
+            matatuFare = matatuFare * 1.2;
+            taxiFare = taxiFare * 1.3;
+        }
+        const matatuIsCheaper = matatuFare <= taxiFare;
+
+        summary = "Nauli Kenya: " + from + " to " + to + " (" + route.km + " km)\n" +
+            "- Matatu / bus: " + money(matatuFare) + "\n" +
+            "- Taxi: " + money(taxiFare);
+
+        content = (
+            <>
+                <div className="sum">
+                    <div className="big">{route.km} km</div>
+                    <span>{from} to {to}</span>
+                </div>
+                <div className="modes">
+                    <article className={"mode" + (matatuIsCheaper ? " best" : "")}>
+                        <h2>Matatu / bus{matatuIsCheaper && <span className="tag t1">Cheapest</span>}</h2>
+                        <div className="p">{money(matatuFare)}</div>
+                        <small>About {route.time}</small>
+                        <small>{people} {people > 1 ? "people" : "person"}</small>
+                    </article>
+                    <article className={"mode" + (!matatuIsCheaper ? " best" : "")}>
+                        <h2>Taxi (Uber, Bolt){!matatuIsCheaper && <span className="tag t1">Cheapest</span>}</h2>
+                        <div className="p">{money(taxiFare)}</div>
+                        <small>About {route.time}</small>
+                        <small>Whole car</small>
+                    </article>
+                </div>
+            </>
+        );
     }
 
-    const route = findRoute(a, b);
-    if (!route) {
-        results.innerHTML = '<div class="empty">No fare for this route yet.</div>';
-        summary = "";
-        return;
+    function swap() {
+        setFrom(to);
+        setTo(from);
     }
 
-    const people = Math.max(1, parseInt(paxBox.value) || 1);
-
-    // Start with the normal fares
-    let matatuFare = route.matatu * people;  // each person pays
-    let taxiFare = route.taxi;               // one price for the whole car
-
-    // Peak hour or rain: prices go up
-    if (peakBox.checked) {
-        matatuFare = matatuFare * 1.2;
-        taxiFare = taxiFare * 1.3;
+    async function copySummary() {
+        try {
+            await navigator.clipboard.writeText(summary);
+            setCopyLabel("Copied");
+        } catch (error) {
+            setCopyLabel("Copy not available");
+        }
+        setTimeout(() => setCopyLabel("Copy summary"), 1800);
     }
 
-    // Matatu is usually cheaper, so it is listed first
-    const matatuIsCheaper = matatuFare <= taxiFare;
+    return (
+        <>
+            <section className="card" aria-label="Trip details">
+                <div className="route">
+                    <div>
+                        <span className="pin"></span>
+                        <label htmlFor="from">From</label>
+                        <select id="from" value={from} onChange={(e) => setFrom(e.target.value)}>
+                            {places.map((p) => <option key={p}>{p}</option>)}
+                        </select>
+                    </div>
+                    <button className="swap" id="swap" type="button" aria-label="Swap places" onClick={swap}>Swap</button>
+                    <div>
+                        <span className="pin b"></span>
+                        <label htmlFor="to">To</label>
+                        <select id="to" value={to} onChange={(e) => setTo(e.target.value)}>
+                            {places.map((p) => <option key={p}>{p}</option>)}
+                        </select>
+                    </div>
+                </div>
+                <div className="opts">
+                    <div>
+                        <label htmlFor="pax">Passengers</label>
+                        <input id="pax" type="number" min="1" max="14" value={pax}
+                            onChange={(e) => setPax(e.target.value)} />
+                    </div>
+                    <label className="chk">
+                        <input type="checkbox" id="peak" checked={peak}
+                            onChange={(e) => setPeak(e.target.checked)} /> Peak hour or rain
+                    </label>
+                </div>
+            </section>
 
-    const matatuCard =
-        '<article class="mode' + (matatuIsCheaper ? ' best' : '') + '">' +
-        '<h2>Matatu / bus' + (matatuIsCheaper ? '<span class="tag t1">Cheapest</span>' : '') + '</h2>' +
-        '<div class="p">' + money(matatuFare) + '</div>' +
-        '<small>About ' + route.time + '</small>' +
-        '<small>' + people + (people > 1 ? ' people' : ' person') + '</small>' +
-        '</article>';
+            <div id="out" aria-live="polite">{content}</div>
 
-    const taxiCard =
-        '<article class="mode' + (!matatuIsCheaper ? ' best' : '') + '">' +
-        '<h2>Taxi (Uber, Bolt)' + (!matatuIsCheaper ? '<span class="tag t1">Cheapest</span>' : '') + '</h2>' +
-        '<div class="p">' + money(taxiFare) + '</div>' +
-        '<small>About ' + route.time + '</small>' +
-        '<small>Whole car</small>' +
-        '</article>';
-
-    results.innerHTML =
-        '<div class="sum"><div class="big">' + route.km + ' km</div><span>' + a + ' to ' + b + '</span></div>' +
-        '<div class="modes">' + matatuCard + taxiCard + '</div>';
-
-    summary = "Nauli Kenya: " + a + " to " + b + " (" + route.km + " km)\n" +
-        "- Matatu / bus: " + money(matatuFare) + "\n" +
-        "- Taxi: " + money(taxiFare);
+            <div className="foot">
+                <p className="note">Estimates only. Real fares vary by operator, season and negotiation.</p>
+                <button className="copy" id="copy" type="button" onClick={copySummary}>{copyLabel}</button>
+            </div>
+        </>
+    );
 }
 
-// 8. Update the page when the user changes something
-fromBox.addEventListener("input", showFares);
-toBox.addEventListener("input", showFares);
-paxBox.addEventListener("input", showFares);
-peakBox.addEventListener("input", showFares);
-
-// 9. Swap button
-document.getElementById("swap").addEventListener("click", function () {
-    const oldFrom = fromBox.value;
-    fromBox.value = toBox.value;
-    toBox.value = oldFrom;
-    showFares();
-});
-
-// 10. Copy summary button
-document.getElementById("copy").addEventListener("click", async function () {
-    const button = document.getElementById("copy");
-    try {
-        await navigator.clipboard.writeText(summary);
-        button.textContent = "Copied";
-    } catch (error) {
-        button.textContent = "Copy not available";
-    }
-    setTimeout(function () {
-        button.textContent = "Copy summary";
-    }, 1800);
-});
-
-// 11. Show fares when the page first opens
-showFares();
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
